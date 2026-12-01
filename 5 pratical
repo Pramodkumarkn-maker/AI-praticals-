@@ -1,0 +1,93 @@
+
+# Practical 5 - Rule Based Expert System
+
+RULES = [
+    {
+        "id": "R1",
+        "if_all": ["high_fever", "body_pain", "sudden_start"],
+        "advice": "Possible flu-like illness. Rest, fluids, and visit the campus clinic today.",
+        "level": "clinic"
+    },
+    {
+        "id": "R2",
+        "if_all": ["runny_nose", "sneezing"],
+        "if_none": ["high_fever"],
+        "advice": "Looks like a common cold. Warm fluids and rest.",
+        "level": "self-care"
+    },
+    {
+        "id": "R4",
+        "if_all": ["breathless", "chest_pain"],
+        "advice": "Breathlessness with chest pain is urgent. Go to emergency now.",
+        "level": "emergency"
+    },
+    {
+        "id": "R5",
+        "if_all": ["headache", "long_screen"],
+        "if_none": ["high_fever"],
+        "advice": "Likely eye-strain. 20-20-20 rest and water.",
+        "level": "self-care"
+    }
+]
+
+
+# Inference Engine
+def infer(selected):
+    selected = set(selected)
+    fired = []
+
+    for rule in RULES:
+        if not set(rule["if_all"]).issubset(selected):
+            continue
+
+        if set(rule.get("if_none", [])).intersection(selected):
+            continue
+
+        fired.append(rule)
+
+    if not fired:
+        return "unknown", "No rule matched. Ask a nurse.", []
+
+    order = {
+        "emergency": 0,
+        "clinic": 1,
+        "self-care": 2
+    }
+
+    fired.sort(key=lambda r: order.get(r["level"], 9))
+
+    top = fired[0]
+
+    return top["level"], top["advice"], [r["id"] for r in fired]
+
+
+# Display Results
+def demo(name, facts):
+    level, advice, rules = infer(facts)
+
+    print("-" * 56)
+    print(name, ":", ", ".join(facts) or "(none)")
+    print("Level :", level)
+    print("Advice:", advice)
+    print("Rules :", ", ".join(rules) or "none")
+    print("Note: This is a class demo, not a medical diagnosis.")
+
+
+# Main Program
+if __name__ == "__main__":
+
+    print("PRACTICAL 5 - CAMPUS HEALTH EXPERT SYSTEM")
+
+    demo("Case 1 - Cold", ["runny_nose", "sneezing"])
+
+    demo("Case 2 - Flu-like", [
+        "high_fever", "body_pain", "sudden_start"
+    ])
+
+    demo("Case 3 - Emergency", [
+        "breathless", "chest_pain"
+    ])
+
+    demo("Case 4 - No Match", [
+        "sore_throat", "high_fever"
+    ])
