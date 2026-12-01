@@ -1,0 +1,127 @@
+
+import heapq
+
+GOAL = (1, 2, 3, 4, 5, 6, 7, 8, 0)
+
+START = (1, 2, 3, 7, 6, 8, 5, 4, 0)
+
+
+# Heuristic 1: Misplaced Tiles
+def misplaced(state):
+    return sum(
+        1 for i, v in enumerate(state)
+        if v != 0 and v != GOAL[i]
+    )
+
+
+# Heuristic 2: Manhattan Distance
+def manhattan(state):
+    total = 0
+
+    for i, v in enumerate(state):
+        if v == 0:
+            continue
+
+        goal_r, goal_c = divmod(GOAL.index(v), 3)
+        r, c = divmod(i, 3)
+
+        total += abs(goal_r - r) + abs(goal_c - c)
+
+    return total
+
+
+# Generate neighbouring states
+def neighbours(state):
+    s = list(state)
+    z = s.index(0)
+    r, c = divmod(z, 3)
+
+    out = []
+
+    for dr, dc in ((0, 1), (1, 0), (0, -1), (-1, 0)):
+        nr, nc = r + dr, c + dc
+
+        if 0 <= nr < 3 and 0 <= nc < 3:
+            nz = nr * 3 + nc
+            t = s[:]
+            t[z], t[nz] = t[nz], t[z]
+            out.append(tuple(t))
+
+    return out
+
+
+# A* Search Algorithm
+def astar(start, heuristic):
+    heap = [(heuristic(start), 0, start)]
+    best_g = {start: 0}
+    parent = {}
+    expanded = 0
+    seen = set()
+
+    while heap:
+        f, g, here = heapq.heappop(heap)
+
+        if here in seen:
+            continue
+
+        seen.add(here)
+        expanded += 1
+
+        if here == GOAL:
+            path = [here]
+
+            while path[-1] in parent:
+                path.append(parent[path[-1]])
+
+            path.reverse()
+            return path, g, expanded
+
+        for nxt in neighbours(here):
+            new_g = g + 1
+
+            if new_g < best_g.get(nxt, 10**9):
+                best_g[nxt] = new_g
+                parent[nxt] = here
+
+                heapq.heappush(
+                    heap,
+                    (new_g + heuristic(nxt), new_g, nxt)
+                )
+
+    return None, None, expanded
+
+
+# Display puzzle board
+def print_board(state):
+    for r in range(3):
+        row = state[r * 3:(r + 1) * 3]
+        print(" ", " ".join("_" if x == 0 else str(x) for x in row))
+
+
+# Main Program
+if __name__ == "__main__":
+
+    print("PRACTICAL 3 - A* SEARCH ON 8 PUZZLE")
+
+    print("\nStart State:")
+    print_board(START)
+
+    print("\nGoal State:")
+    print_board(GOAL)
+
+    print("\nMisplaced Tiles:", misplaced(START))
+    print("Manhattan Distance:", manhattan(START))
+
+    print("\nHeuristic       Moves    Nodes Expanded")
+
+    for name, fn in (
+        ("Misplaced", misplaced),
+        ("Manhattan", manhattan)
+    ):
+        path, moves, expanded = astar(START, fn)
+
+        print(f"{name:<15} {moves:<8} {expanded}")
+
+    print("\nBoth heuristics find an optimal solution.")
+    print("Manhattan heuristic is more informative.")
+
