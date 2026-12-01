@@ -1,0 +1,32 @@
+
+# Initial and goal states
+initial = {"A_on_table", "B_on_table", "clear_A", "clear_B"}
+goal = {"A_on_B"}
+
+print("Initial State:", initial)
+print("Goal State:", goal)
+
+# Planning action
+def move_A_on_B(state):
+    if "A_on_table" in state and "clear_A" in state and "clear_B" in state:
+        state.remove("A_on_table")
+        state.remove("clear_A")
+        state.remove("clear_B")
+
+        state.add("A_on_B")
+        state.add("clear_A")
+
+        print("Action: Move A onto B")
+
+    return state
+
+# Execute planning
+current = initial.copy()
+current = move_A_on_B(current)
+
+print("\nFinal State:", current)
+
+if goal.issubset(current):
+    print("Goal Achieved!")
+else:
+    print("Goal Not Achieved!")
