@@ -1,0 +1,2 @@
+# AI-praticals-
+AI praticals
