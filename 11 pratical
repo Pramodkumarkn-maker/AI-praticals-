@@ -1,0 +1,28 @@
+
+# Facts
+rain = True
+cloudy = True
+
+# Logical rules
+if cloudy and rain:
+    wet_road = True
+else:
+    wet_road = False
+
+if wet_road:
+    slippery_road = True
+else:
+    slippery_road = False
+
+# Display results
+print("Rain:", rain)
+print("Cloudy:", cloudy)
+print("Wet Road:", wet_road)
+print("Slippery Road:", slippery_road)
+
+# Inference
+if rain and cloudy:
+    print("\nConclusion: Road is wet.")
+
+if slippery_road:
+    print("Conclusion: Road may be slippery.")
