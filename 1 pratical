@@ -1,0 +1,42 @@
+
+# Practical 1 - Simple Reflex Cleaner
+
+def sense(room, position):
+    return room[position]
+
+
+def reflex_agent(percept):
+    if percept == "Dirty":
+        return "Suck"
+    return "Move"
+
+
+def run_reflex():
+    room = ["Dirty", "Clean", "Dirty", "Clean", "Dirty"]
+    position = 0
+
+    print("Start room:", room)
+
+    while position < len(room):
+        percept = sense(room, position)
+        action = reflex_agent(percept)
+
+        if action == "Suck":
+            room[position] = "Clean"
+
+        print("Tile", position, "saw", percept,
+              "->", action, "->", room[position])
+
+        position += 1
+
+    # Check whether all tiles are clean
+    if all(tile == "Clean" for tile in room):
+        print("Goal achieved! All tiles are clean.")
+    else:
+        print("Some tiles are still dirty.")
+
+    print("Final room:", room)
+
+
+if __name__ == "__main__":
+    run_reflex()
