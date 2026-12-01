@@ -1,0 +1,125 @@
+
+from collections import deque
+import heapq
+
+# Campus map
+CAMPUS = {
+    "Hostel": [("Canteen", 2), ("MainBldg", 4)],
+    "Canteen": [("Hostel", 2), ("Library", 3), ("Garden", 5)],
+    "Library": [("Canteen", 3), ("ExamHall", 2), ("Garden", 2)],
+    "MainBldg": [("Hostel", 4), ("Garden", 3)],
+    "Garden": [("Canteen", 5), ("MainBldg", 3),
+               ("Library", 2), ("ExamHall", 4)],
+    "ExamHall": [("Library", 2), ("Garden", 4)]
+}
+
+
+def rebuild(parent, goal):
+    path = [goal]
+    while path[-1] in parent:
+        path.append(parent[path[-1]])
+    path.reverse()
+    return path
+
+
+# Breadth First Search
+def bfs(graph, start, goal):
+    queue = deque([start])
+    seen = {start}
+    parent = {}
+    expanded = 0
+
+    while queue:
+        here = queue.popleft()
+        expanded += 1
+
+        if here == goal:
+            return rebuild(parent, here), expanded
+
+        for nxt, minutes in graph[here]:
+            if nxt not in seen:
+                seen.add(nxt)
+                parent[nxt] = here
+                queue.append(nxt)
+
+    return None, expanded
+
+
+# Depth First Search
+def dfs(graph, start, goal):
+    stack = [start]
+    seen = {start}
+    parent = {}
+    expanded = 0
+
+    while stack:
+        here = stack.pop()
+        expanded += 1
+
+        if here == goal:
+            return rebuild(parent, here), expanded
+
+        for nxt, minutes in graph[here]:
+            if nxt not in seen:
+                seen.add(nxt)
+                parent[nxt] = here
+                stack.append(nxt)
+
+    return None, expanded
+
+
+# Uniform Cost Search
+def ucs(graph, start, goal):
+    heap = [(0, start)]
+    best = {start: 0}
+    parent = {}
+    expanded = 0
+    done = set()
+
+    while heap:
+        cost, here = heapq.heappop(heap)
+
+        if here in done:
+            continue
+
+        done.add(here)
+        expanded += 1
+
+        if here == goal:
+            return rebuild(parent, here), cost, expanded
+
+        for nxt, minutes in graph[here]:
+            new_g = cost + minutes
+
+            if new_g < best.get(nxt, 10**9):
+                best[nxt] = new_g
+                parent[nxt] = here
+                heapq.heappush(heap, (new_g, nxt))
+
+    return None, None, expanded
+
+
+# Main program
+def main():
+    start = "Hostel"
+    goal = "ExamHall"
+
+    print("START:", start)
+    print("GOAL:", goal)
+
+    path, count = bfs(CAMPUS, start, goal)
+    print("\nBFS Path:", " -> ".join(path))
+    print("BFS Expanded Nodes:", count)
+
+    path, count = dfs(CAMPUS, start, goal)
+    print("\nDFS Path:", " -> ".join(path))
+    print("DFS Expanded Nodes:", count)
+
+    path, cost, count = ucs(CAMPUS, start, goal)
+    print("\nUCS Path:", " -> ".join(path))
+    print("UCS Total Cost:", cost, "minutes")
+    print("UCS Expanded Nodes:", count)
+
+
+if __name__ == "__main__":
+    main()
